@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI 待办聊天助手</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="libs/highlight-github.min.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- 顶部工具栏 -->
+        <header class="toolbar">
+            <div class="logo">
+                <span class="logo-icon">📝</span>
+                <h1>AI 待办聊天助手</h1>
+            </div>
+            <div class="toolbar-actions">
+                <button class="btn btn-icon" id="btn-organize" title="一键整理">
+                    <span>🔧</span> 整理
+                </button>
+                <button class="btn btn-icon" id="btn-clear-chat" title="清空聊天">
+                    <span>🗑️</span> 清空
+                </button>
+                <button class="btn btn-icon" id="btn-export" title="导出待办">
+                    <span>📤</span> 导出
+                </button>
+                <button class="btn btn-icon" id="btn-theme" title="切换主题">
+                    <span id="theme-icon">🌙</span>
+                </button>
+                <button class="btn btn-primary" id="btn-config" title="API 配置">
+                    <span>⚙️</span> 配置
+                </button>
+            </div>
+        </header>
+
+        <!-- 主体内容 -->
+        <div class="main-content">
+            <!-- 左侧待办面板 -->
+            <aside class="todo-panel">
+                <!-- 分类导航 -->
+                <div class="category-nav">
+                    <div class="category-item active" data-category="all">
+                        <span class="category-icon">📋</span>
+                        <span class="category-name">全部</span>
+                        <span class="category-count" id="count-all">0</span>
+                    </div>
+                    <div class="category-item" data-category="today">
+                        <span class="category-icon">📅</span>
+                        <span class="category-name">今日</span>
+                        <span class="category-count" id="count-today">0</span>
+                    </div>
+                    <div class="category-item" data-category="tomorrow">
+                        <span class="category-icon">📆</span>
+                        <span class="category-name">明日</span>
+                        <span class="category-count" id="count-tomorrow">0</span>
+                    </div>
+                    <div class="category-item" data-category="week">
+                        <span class="category-icon">📊</span>
+                        <span class="category-name">本周</span>
+                        <span class="category-count" id="count-week">0</span>
+                    </div>
+                    <div class="category-item" data-category="overdue">
+                        <span class="category-icon">⚠️</span>
+                        <span class="category-name">逾期</span>
+                        <span class="category-count" id="count-overdue">0</span>
+                    </div>
+                    <div class="category-item" data-category="high">
+                        <span class="category-icon">🔥</span>
+                        <span class="category-name">高优</span>
+                        <span class="category-count" id="count-high">0</span>
+                    </div>
+                </div>
+
+                <!-- 待办搜索 -->
+                <div class="todo-search">
+                    <span class="todo-search-icon">🔍</span>
+                    <input type="text" id="todo-search-input" placeholder="搜索待办...">
+                    <button class="todo-search-clear" id="todo-search-clear" title="清除">&times;</button>
+                </div>
+
+                <!-- 待办列表 -->
+                <div class="todo-list-container">
+                    <div class="todo-list-header">
+                        <h2 id="list-title">全部待办</h2>
+                        <div class="todo-header-actions">
+                            <button class="btn-icon" id="btn-batch-mode" title="批量操作">☐</button>
+                            <button class="btn-icon" id="btn-add-todo" title="添加任务">+</button>
+                            <span class="todo-stats" id="todo-stats">0 项</span>
+                        </div>
+                    </div>
+                    <div class="todo-batch-bar" id="todo-batch-bar">
+                        <span id="batch-count">已选 0 项</span>
+                        <button class="btn btn-secondary btn-batch" id="btn-batch-complete">批量完成</button>
+                        <button class="btn btn-danger btn-batch" id="btn-batch-delete">批量删除</button>
+                        <button class="btn btn-secondary btn-batch" id="btn-batch-cancel">取消</button>
+                    </div>
+                    <div class="todo-progress-bar">
+                        <div class="todo-progress-fill" id="todo-progress-fill"></div>
+                        <span class="todo-progress-text" id="todo-progress-text">0%</span>
+                    </div>
+                    <div class="todo-list" id="todo-list">
+                        <!-- 待办项动态生成 -->
+                    </div>
+                </div>
+            </aside>
+
+            <!-- 右侧聊天面板 -->
+            <main class="chat-panel">
+                <!-- 聊天消息区域 -->
+                <div class="chat-messages" id="chat-messages">
+                    <!-- 消息动态生成 -->
+                    <div class="welcome-message">
+                        <div class="welcome-icon">👋</div>
+                        <h2>欢迎使用 AI 待办聊天助手</h2>
+                        <p>直接输入待办事项，AI 会自动帮你分类和管理</p>
+                        <div class="example-inputs">
+                            <button class="example-btn" data-example="明天上午 9 点开会，下午 3 点交报表">明天上午 9 点开会，下午 3 点交报表</button>
+                            <button class="example-btn" data-example="本周完成项目报告，周五前提交">本周完成项目报告，周五前提交</button>
+                            <button class="example-btn" data-example="记得买牛奶和面包">记得买牛奶和面包</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 输入区域 -->
+                <div class="chat-input-area">
+                    <div class="input-wrapper">
+                        <textarea 
+                            id="chat-input" 
+                            placeholder="输入待办事项...（支持回车发送，Shift+Enter 换行）"
+                            rows="1"
+                        ></textarea>
+                        <button class="btn-send" id="btn-send">
+                            <span>📤</span>
+                        </button>
+                    </div>
+                    <div class="input-hints">
+                        <span>💡 试试说："明天上午 9 点开会，优先级高"</span>
+                    </div>
+                </div>
+            </main>
+        </div>
+
+        <!-- 底部状态栏 -->
+        <footer class="status-bar">
+            <div class="status-items">
+                <div class="status-item" id="status-api">
+                    <span class="status-indicator offline"></span>
+                    <span class="status-text">API 未配置</span>
+                </div>
+                <div class="status-item" id="status-network">
+                    <span class="status-indicator offline"></span>
+                    <span class="status-text">网络未知</span>
+                </div>
+                <div class="status-item" id="status-storage">
+                    <span class="status-indicator online"></span>
+                    <span class="status-text">存储正常</span>
+                </div>
+                <div class="status-item" id="status-todos">
+                    <span class="status-text">待办：0 项</span>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- API 配置对话框 -->
+    <div class="modal" id="modal-config">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>API 配置</h2>
+                <button class="btn-close" id="btn-close-config">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="api-url">API 地址</label>
+                    <input type="text" id="api-url" placeholder="http://localhost:3000">
+                    <small>WinClaw API 服务地址</small>
+                </div>
+                <div class="form-group">
+                    <label for="api-model">模型 ID</label>
+                    <input type="text" id="api-model" placeholder="例如：qwen3.5-122b-a10b-fp8">
+                    <small>用于聊天补全请求的模型标识</small>
+                </div>
+                <div class="form-actions">
+                    <button class="btn btn-secondary" id="btn-test-connection">测试连接</button>
+                    <button class="btn btn-primary" id="btn-save-config">保存配置</button>
+                </div>
+                <div class="connection-status" id="connection-status"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 导出对话框 -->
+    <div class="modal" id="modal-export">
+        <div class="modal-content modal-small">
+            <div class="modal-header">
+                <h2>导出待办</h2>
+                <button class="btn-close" id="btn-close-export">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="export-options">
+                    <label class="radio-group">
+                        <input type="radio" name="export-format" value="all" checked>
+                        <span>全部待办</span>
+                    </label>
+                    <label class="radio-group">
+                        <input type="radio" name="export-format" value="pending">
+                        <span>仅待完成</span>
+                    </label>
+                    <label class="radio-group">
+                        <input type="radio" name="export-format" value="completed">
+                        <span>仅已完成</span>
+                    </label>
+                </div>
+                <div class="form-actions">
+                    <button class="btn btn-primary" id="btn-export-txt">导出为 TXT</button>
+                    <button class="btn btn-primary" id="btn-export-json">导出为 JSON</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 确认对话框 -->
+    <div class="modal" id="modal-confirm">
+        <div class="modal-content modal-small">
+            <div class="modal-header">
+                <h2>确认操作</h2>
+            </div>
+            <div class="modal-body">
+                <p id="confirm-message">确定要执行此操作吗？</p>
+                <div class="form-actions">
+                    <button class="btn btn-secondary" id="btn-confirm-cancel">取消</button>
+                    <button class="btn btn-danger" id="btn-confirm-ok">确定</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 编辑任务对话框 -->
+    <div class="modal" id="modal-edit-todo">
+        <div class="modal-content modal-small">
+            <div class="modal-header">
+                <h2>编辑任务</h2>
+                <button class="btn-close" id="btn-close-edit-todo">&times;</button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="edit-todo-id">
+                <div class="form-group">
+                    <label for="edit-todo-content">任务内容</label>
+                    <input type="text" id="edit-todo-content" placeholder="输入任务内容">
+                </div>
+                <div class="form-group">
+                    <label for="edit-todo-start-date">开始日期</label>
+                    <input type="date" id="edit-todo-start-date">
+                    <div class="quick-date-btns">
+                        <button class="quick-date-btn" data-target="edit-todo-start-date" data-offset="0">今天</button>
+                        <button class="quick-date-btn" data-target="edit-todo-start-date" data-offset="1">明天</button>
+                        <button class="quick-date-btn" data-target="edit-todo-start-date" data-offset="7">下周</button>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="edit-todo-due-date">截止日期</label>
+                    <input type="date" id="edit-todo-due-date">
+                    <div class="quick-date-btns">
+                        <button class="quick-date-btn" data-target="edit-todo-due-date" data-offset="0">今天</button>
+                        <button class="quick-date-btn" data-target="edit-todo-due-date" data-offset="1">明天</button>
+                        <button class="quick-date-btn" data-target="edit-todo-due-date" data-offset="7">下周</button>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="edit-todo-priority">优先级</label>
+                    <select id="edit-todo-priority">
+                        <option value="high">高</option>
+                        <option value="medium">中</option>
+                        <option value="low">低</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="edit-todo-recurrence">循环</label>
+                    <select id="edit-todo-recurrence">
+                        <option value="none">不循环</option>
+                        <option value="daily">每天</option>
+                        <option value="weekly">每周</option>
+                        <option value="monthly">每月</option>
+                    </select>
+                </div>
+                <div class="form-actions">
+                    <button class="btn btn-secondary" id="btn-cancel-edit-todo">取消</button>
+                    <button class="btn btn-primary" id="btn-save-edit-todo">保存</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 创建任务对话框 -->
+    <div class="modal" id="modal-create-todo">
+        <div class="modal-content modal-small">
+            <div class="modal-header">
+                <h2>创建任务</h2>
+                <button class="btn-close" id="btn-close-create-todo">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="create-todo-content">任务内容</label>
+                    <input type="text" id="create-todo-content" placeholder="输入任务内容">
+                </div>
+                <div class="form-group">
+                    <label for="create-todo-start-date">开始日期</label>
+                    <input type="date" id="create-todo-start-date">
+                    <div class="quick-date-btns">
+                        <button class="quick-date-btn" data-target="create-todo-start-date" data-offset="0">今天</button>
+                        <button class="quick-date-btn" data-target="create-todo-start-date" data-offset="1">明天</button>
+                        <button class="quick-date-btn" data-target="create-todo-start-date" data-offset="7">下周</button>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="create-todo-due-date">截止日期</label>
+                    <input type="date" id="create-todo-due-date">
+                    <div class="quick-date-btns">
+                        <button class="quick-date-btn" data-target="create-todo-due-date" data-offset="0">今天</button>
+                        <button class="quick-date-btn" data-target="create-todo-due-date" data-offset="1">明天</button>
+                        <button class="quick-date-btn" data-target="create-todo-due-date" data-offset="7">下周</button>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="create-todo-priority">优先级</label>
+                    <select id="create-todo-priority">
+                        <option value="medium">中</option>
+                        <option value="high">高</option>
+                        <option value="low">低</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="create-todo-recurrence">循环</label>
+                    <select id="create-todo-recurrence">
+                        <option value="none">不循环</option>
+                        <option value="daily">每天</option>
+                        <option value="weekly">每周</option>
+                        <option value="monthly">每月</option>
+                    </select>
+                </div>
+                <div class="form-actions">
+                    <button class="btn btn-secondary" id="btn-cancel-create-todo">取消</button>
+                    <button class="btn btn-primary" id="btn-save-create-todo">创建</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="message-menu" id="message-menu">
+        <button class="message-menu-item" id="message-menu-delete">删除消息</button>
+        <button class="message-menu-item" id="message-menu-recall">撤回消息</button>
+    </div>
+
+    <script src="libs/marked.min.js"></script>
+    <script src="libs/highlight.min.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

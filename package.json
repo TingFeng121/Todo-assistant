@@ -1,0 +1,47 @@
+{
+  "name": "ai-todo-chat-assistant",
+  "version": "1.0.0",
+  "description": "AI 待办聊天助手 - WinClaw API 集成",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --dev",
+    "build": "electron-builder"
+  },
+  "keywords": [
+    "todo",
+    "ai",
+    "chat",
+    "winclaw"
+  ],
+  "author": "WinClaw",
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^28.0.0",
+    "electron-builder": "^24.9.1"
+  },
+  "dependencies": {
+    "axios": "^1.6.2",
+    "cors": "^2.8.5",
+    "dotenv": "^16.3.1",
+    "electron-store": "^8.1.0",
+    "express": "^4.21.2",
+    "highlight.js": "^11.11.1",
+    "marked": "^18.0.2",
+    "xlsx": "^0.18.5"
+  },
+  "build": {
+    "appId": "com.winclaw.todo-assistant",
+    "productName": "AI 待办聊天助手",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "src/**/*",
+      "public/**/*"
+    ],
+    "win": {
+      "target": "nsis"
+    }
+  }
+}

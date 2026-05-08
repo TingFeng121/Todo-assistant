@@ -1,0 +1,27 @@
+# Environment variables (local config)
+.env
+
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+
+# Electron builder cache
+.electron-builder-cache/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*
+
+# Runtime data
+pids/
+*.pid
+*.seed
+
+# Coverage
+coverage/
